@@ -9,7 +9,9 @@ FF="$APP/Contents/MacOS/ffmpeg"
 T="$(mktemp -d)"
 
 lipo -info "$FF"
-if otool -L "$FF" | tail -n +2 | grep -vE '^[[:space:]]*(/usr/lib/|/System/)'; then
+otool -L "$FF"
+# dependency lines are indented; per-arch header lines are not
+if otool -L "$FF" | grep -E '^[[:space:]]' | grep -vE '^[[:space:]]*(/usr/lib/|/System/)'; then
   echo "ERROR: ffmpeg links non-system libraries"; exit 1
 fi
 
