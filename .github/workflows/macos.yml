@@ -1,0 +1,54 @@
+name: macOS build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-15
+    env:
+      FFMPEG_VERSION: '8.0'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cache FFmpeg
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: build/ffmpeg
+          key: ffmpeg-mac-${{ env.FFMPEG_VERSION }}-${{ hashFiles('mac/build-ffmpeg-mac.sh') }}
+
+      - name: Build FFmpeg (arm64 + x86_64)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: bash mac/build-ffmpeg-mac.sh "$FFMPEG_VERSION" build/ffmpeg
+
+      - name: Build app + DMG
+        run: bash mac/build-app.sh build/ffmpeg/ffmpeg build
+
+      - name: Test bundled FFmpeg
+        run: bash mac/smoke-test.sh "build/IVI MUX.app"
+
+      - name: Test app end-to-end (open files, auto-quit)
+        continue-on-error: true
+        run: bash mac/smoke-test.sh "build/IVI MUX.app" --e2e
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: IVI-MUX-macOS
+          path: build/IVI-MUX-macOS.dmg
+          if-no-files-found: error
+
+      - name: Attach DMG to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/IVI-MUX-macOS.dmg --title "$GITHUB_REF_NAME" --generate-notes \
+            || gh release upload "$GITHUB_REF_NAME" build/IVI-MUX-macOS.dmg --clobber
