@@ -22,7 +22,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/ffmpeg
-          key: ffmpeg-mac-${{ env.FFMPEG_VERSION }}-${{ hashFiles('mac/build-ffmpeg-mac.sh') }}
+          key: ffmpeg-mac-${{ env.FFMPEG_VERSION }}-${{ hashFiles('mac/build-ffmpeg-mac.sh', 'tools/aac-cbr.pl') }}
 
       - name: Build FFmpeg (arm64 + x86_64)
         if: steps.ffcache.outputs.cache-hit != 'true'

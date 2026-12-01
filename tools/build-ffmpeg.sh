@@ -8,10 +8,13 @@ set -euo pipefail
 
 SRC_TARBALL="${1:?ffmpeg source tarball}"
 OUT_DIR="${2:?output dir}"
+mkdir -p "$OUT_DIR"; OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 WORK="$(mktemp -d)"
+HERE="$(cd "$(dirname "$0")" && pwd)"
 
 tar -xf "$SRC_TARBALL" -C "$WORK"
 cd "$WORK"/ffmpeg-*
+perl "$HERE/aac-cbr.pl" "$PWD"
 
 ./configure \
   --target-os=mingw32 --arch=x86_64 \

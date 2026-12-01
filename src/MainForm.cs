@@ -416,7 +416,7 @@ namespace IviMux
                 new Rectangle(0, y, Width, subH), Theme.TextDim, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             y += subH + S(14);
             using (Font cap = new Font("Segoe UI", 8.25f))
-                TextRenderer.DrawText(g, "MP4  ·  AAC 512 кбит/с  ·  без видео", cap,
+                TextRenderer.DrawText(g, "MP4  ·  AAC 512 кбит/с CBR  ·  без видео", cap,
                     new Rectangle(0, y, Width, capH), Theme.Accent, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 

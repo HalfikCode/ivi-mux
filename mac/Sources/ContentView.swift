@@ -80,7 +80,7 @@ struct DropZone: View {
                     .font(.system(size: 20, weight: .semibold))
                 Text("или нажмите, чтобы выбрать")
                     .foregroundColor(.secondary)
-                Text("MP4  ·  AAC 512 кбит/с  ·  без видео")
+                Text("MP4  ·  AAC 512 кбит/с CBR  ·  без видео")
                     .font(.caption)
                     .foregroundColor(.accentColor)
                     .padding(.top, 10)

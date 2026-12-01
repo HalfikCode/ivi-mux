@@ -8,6 +8,7 @@ VER="$1"
 OUT="$2"
 WORK="$(mktemp -d)"
 MINOS="11.0"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 curl -fsSL "https://ffmpeg.org/releases/ffmpeg-$VER.tar.xz" -o "$WORK/src.tar.xz"
 
@@ -32,6 +33,7 @@ for arch in arm64 x86_64; do
   if [ "$arch" = "x86_64" ]; then X86ASM="--disable-x86asm"; fi
   (
     cd "$WORK/$arch"
+    perl "$ROOT/../tools/aac-cbr.pl" "$PWD"
     ./configure --cc=clang --arch="$arch" --target-os=darwin --enable-cross-compile \
       --extra-cflags="-arch $arch -mmacosx-version-min=$MINOS" \
       --extra-ldflags="-arch $arch -mmacosx-version-min=$MINOS" \
