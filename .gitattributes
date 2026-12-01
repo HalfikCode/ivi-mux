@@ -5,3 +5,4 @@
 *.exe binary
 *.png binary
 *.ico binary
+*.pl text eol=lf
