@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
-function New-IconBitmap([int]$size) {
+function New-IconBitmap([int]$size, [int[]]$c1 = @(84,144,255), [int[]]$c2 = @(122,82,240)) {
     $bmp = New-Object System.Drawing.Bitmap $size, $size
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
@@ -17,7 +17,7 @@ function New-IconBitmap([int]$size) {
     $path.AddArc($m, $m + $w - $d, $d, $d, 90, 90)
     $path.CloseFigure()
     $rect = New-Object System.Drawing.RectangleF 0, 0, $size, $size
-    $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(84,144,255)), ([System.Drawing.Color]::FromArgb(122,82,240)), 45
+    $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb($c1[0],$c1[1],$c1[2])), ([System.Drawing.Color]::FromArgb($c2[0],$c2[1],$c2[2])), 45
     $g.FillPath($grad, $path)
 
     $heights = 0.30, 0.62, 0.92, 0.50, 0.78, 0.40
@@ -80,3 +80,15 @@ $g.Dispose(); $tile.Dispose()
 $macOut = Join-Path $PSScriptRoot '..\mac\AppIcon.png'
 $mac.Save($macOut, [System.Drawing.Imaging.ImageFormat]::Png); $mac.Dispose()
 Write-Host "OK: $macOut"
+
+# AC3 Converter (macOS): same glyph, warm orange -> red tile.
+$mac = New-Object System.Drawing.Bitmap 1024, 1024
+$g = [System.Drawing.Graphics]::FromImage($mac)
+$g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'
+$g.Clear([System.Drawing.Color]::Transparent)
+$tile = New-IconBitmap 824 @(255,159,64) @(232,62,92)
+$g.DrawImage($tile, 100, 100, 824, 824)
+$g.Dispose(); $tile.Dispose()
+$ac3Out = Join-Path $PSScriptRoot '..\mac-ac3\AppIcon.png'
+$mac.Save($ac3Out, [System.Drawing.Imaging.ImageFormat]::Png); $mac.Dispose()
+Write-Host "OK: $ac3Out"

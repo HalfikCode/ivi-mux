@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds a minimal universal (arm64 + x86_64) ffmpeg for the macOS app.
-# Same component set as tools/build-ffmpeg.sh (Windows): WAV/W64/AIFF/FLAC in, AAC encoder, MP4 out.
+# Shared by IVI MUX (AAC -> MP4) and AC3 Converter (raw AC3): WAV/W64/AIFF/FLAC in, AAC + AC3 encoders, MP4 + AC3 muxers.
 # Usage: mac/build-ffmpeg-mac.sh <ffmpeg-version> <out-dir>
 set -euo pipefail
 
@@ -21,8 +21,8 @@ COMMON=(
   --enable-demuxer=wav,w64,aiff,flac
   "--enable-decoder=pcm_*,flac"
   --enable-parser=flac
-  --enable-encoder=aac
-  --enable-muxer=mp4
+  --enable-encoder=aac,ac3
+  --enable-muxer=mp4,ac3
   --enable-filter=aresample,aformat,anull,channelmap,atrim
 )
 

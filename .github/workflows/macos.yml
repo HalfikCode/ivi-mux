@@ -39,17 +39,31 @@ jobs:
         continue-on-error: true
         run: bash mac/smoke-test.sh "build/IVI MUX.app" --e2e
 
-      - name: Upload DMG
+      - name: Build AC3 Converter + DMG
+        run: bash mac/build-app.sh build/ffmpeg/ffmpeg build mac-ac3
+
+      - name: Test AC3 Converter (ffmpeg + end-to-end)
+        continue-on-error: true
+        run: bash mac-ac3/smoke-test.sh "build/AC3 Converter.app" --e2e
+
+      - name: Upload IVI MUX DMG
         uses: actions/upload-artifact@v4
         with:
           name: IVI-MUX-macOS
           path: build/IVI-MUX-macOS.dmg
           if-no-files-found: error
 
-      - name: Attach DMG to release
+      - name: Upload AC3 Converter DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: AC3-Converter-macOS
+          path: build/AC3-Converter-macOS.dmg
+          if-no-files-found: error
+
+      - name: Attach DMGs to release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" build/IVI-MUX-macOS.dmg --title "$GITHUB_REF_NAME" --generate-notes \
-            || gh release upload "$GITHUB_REF_NAME" build/IVI-MUX-macOS.dmg --clobber
+          gh release create "$GITHUB_REF_NAME" build/IVI-MUX-macOS.dmg build/AC3-Converter-macOS.dmg --title "$GITHUB_REF_NAME" --generate-notes \
+            || gh release upload "$GITHUB_REF_NAME" build/IVI-MUX-macOS.dmg build/AC3-Converter-macOS.dmg --clobber
